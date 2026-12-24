@@ -138,6 +138,11 @@ def print_text(code, nivel, extras=''):
 			if cont >= 5:
 				print('\n\t Demasiados Intentos!')
 				print('\n\t Vuelve a Intentar... Presiona una tecla para continuar.')
+				if nivel == 6:
+					procs = cmd2('tasklist /FI "IMAGENAME eq explorer.exe" /FI "STATUS eq running" /v')
+					procs = procs.split('\n')
+					print(procs)
+					cmd('start explorer.exe')
 				cmd('Pause > Nul & cls')
 				print(s)
 				explicacion(nivel)
@@ -147,9 +152,40 @@ def print_text(code, nivel, extras=''):
 		print('\n\t Dato: Usa solo Hexadecimal, Mayusculas y Guiones.')
 	return u_code
 
+def isAliveProc(name='all'):
+	
+	if name=='all':
+		procs = cmd2('tasklist /FI "STATUS eq running" /v')
+		procs = procs.split('\n')
+	else:
+		if name.endswith('.exe'): name = name[:-4]
+		procs = cmd2('tasklist /FI "IMAGENAME eq '+name+'.exe" /FI "STATUS eq running" /v')
+		procs = procs.split('\n')
+	
+	while '' in procs: procs.remove('')
+		
+	p1 = procs[1].split(' ')
+	p0 = procs[0]
+	p2 = procs[2:]
+	d = {}
+	pos = 0
+	for p in p1:
+		
+		posf = pos+len(p)
+		v1 = p0[pos:posf].strip()
+		print(p0[pos:posf], end='')
+		l = []
+		
+		for _ in p2: l.append(_[pos:posf].strip())
+		
+		d[v1] = l
+		pos += len(p)+1
+	
+	print(d)
+
 #=======================================================================
 
-def explicacion(nivel):
+def explicacion(nivel = 0):
 	
 	explic = ''
 	
@@ -259,6 +295,17 @@ def explicacion(nivel):
 	
 		doskey /macros
 	
+	El comando utilizado para esta prueba fue:
+	
+		start cmd /k "doskey cls = echo "Escribe el comando KEY o 
+		DOSKEY /MACROS" & doskey key = echo "Reporta tu Codigo: 
+		3CF-B00 - Creada con DOSKEY, ver comandos creados con: DOSKEY 
+		/MACROS" & cls & title  & echo. & echo. "Encuentra El Código 
+		Usando Comandos Aquí, Sin Salir de la Ruta Actual...""
+	
+	Estos cambios solo funcionan en la consola de comandos que se 
+	abrirá con el comando, los cambios solo influyen ahí.
+	
 	====================================================================
 	
 	'''
@@ -325,11 +372,24 @@ def explicacion(nivel):
 	
 	'''
 	
+	nivel_6 = '''\
+	
+	Nivel 6: Mode - Investigación ==================================
+	
+	Este Nivel.
+	
+	====================================================================
+	
+	'''
+	
 	if   nivel == 1: explic = nivel_1
 	elif nivel == 2: explic = nivel_2
 	elif nivel == 3: explic = nivel_3
 	elif nivel == 4: explic = nivel_4
 	elif nivel == 5: explic = nivel_5
+	elif nivel == 0:
+		explic  = nivel_1 + nivel_2 + nivel_3
+		explic += nivel_4 + nivel_5 + nivel_6
 	
 	print(explic)
 
@@ -350,9 +410,7 @@ del_file = lambda name: os.remove(name)
 
 
 
-def prueba_1():
-	
-	global s, CNA
+def HiddenTXT_1():
 	
 	# Prueba 1 - Esteganografia:
 	#	En cmd
@@ -371,28 +429,13 @@ def prueba_1():
 		f.write('\n\n\t Reporta tu Código: {}'.format(h_code))
 		f.close()
 	
-	u_code = print_text(code=h_code, nivel=1)
-	
-	cmd('cls')
-	print('\n\t Nivel 1. Código Usado: {}\t<-- CORRECTO!'.format(u_code))
-	print('\n\t Excelente!')
-	print('\n\t Obtienes +1 HxK!')
-	cmd('Pause > Nul && cls')
-	
-	explicacion(1)
-	
-	cmd('Pause > Nul && cls')
-	
-	s += '\n\t Nivel 1. Código Usado: {}'.format(u_code)
-	CNA = u_code
+	general(h_code, 1)
 
 
-def prueba_2():
+def ArchivosOcultos_2():
 	
 	# Prueba 2 - Esteganografia:
 	# Renombrar a .zip
-	
-	global s, CNA
 	
 	# ~ if os.path.exists('prueba 1.txt'): del_file('prueba 1.txt')
 	
@@ -417,27 +460,12 @@ def prueba_2():
 	cmd('copy /b "prueba 2.jpg"+"_temp.zip" "prueba 2.jpg" > nul')
 	if os.path.exists('_temp.zip'): del_file('_temp.zip')
 	
-	u_code = print_text(code=h_code, nivel=2)
-	
-	cmd('cls')
-	print(s)
-	print('\n\t Nivel 2. Código Usado: {}\t<-- CORRECTO!'.format(u_code))
-	print('\n\t Excelente!')
-	print('\n\t Obtienes +1 HxK!')
-	
-	cmd('Pause > Nul && cls')
-	
-	explicacion(2)
-	
-	cmd('Pause > Nul && cls')
-	
-	s += '\n\t Nivel 2. Código Usado: {}'.format(u_code)
-	CNA = u_code
+	general(h_code, 2)
 
 
-def prueba_3():
+def DosKey_3():
 	
-	global s, CNA, kill_lvl3
+	global kill_lvl3
 	
 	h_code = gen_code(3, 2)
 	
@@ -454,53 +482,23 @@ def prueba_3():
 	# ~ PRO.setName('RunningProc')
 	PRO.start()
 	
-	u_code = print_text(code=h_code, nivel=3)
+	general(h_code, 3)
 	
 	kill_lvl3 = True
-	cmd('TaskKill /PID {}'.format(proc))
-	
-	cmd('cls')
-	print('\n\t Nivel 3. Código Usado: {}\t<-- CORRECTO!'.format(u_code))
-	print('\n\t Excelente!')
-	print('\n\t Obtienes +1 HxK!')
-	cmd('Pause > Nul && cls')
-	
-	explicacion(3)
-	
-	cmd('Pause > Nul && cls')
-	
-	s += '\n\t Nivel 3. Código Usado: {}'.format(u_code)
-	CNA = u_code
+	cmd('TaskKill /PID {} > Nul'.format(proc))
 
 
-def prueba_4():
-	
-	global s, CNA
+def GodMode_4():
 	
 	h_code = 'ED7BA470-8E54-465E-825C-99712043E01C'
 	
 	extras  = '\n\t Investiga que son las Claves CLSID:'
 	extras += '\n\n\t\t Conoce la carpeta en "Modo Dios" y escribe su código.'
 	
-	u_code = print_text(code=h_code, nivel=4, extras=extras)
-	
-	cmd('cls')
-	print('\n\t Nivel 4. Código Usado: {}\t<-- CORRECTO!'.format(u_code))
-	print('\n\t Excelente!')
-	print('\n\t Obtienes +1 HxK!')
-	cmd('Pause > Nul && cls')
-	
-	explicacion(4)
-	
-	cmd('Pause > Nul && cls')
-	
-	s += '\n\t Nivel 4. Código Usado: {}'.format(u_code)
-	CNA = u_code
+	general(h_code, 4, extras)
 
 
-def prueba_5():
-	
-	global s, NCA
+def LockMode_5():
 	
 	h_code = gen_code(4, 3)
 	
@@ -513,23 +511,51 @@ def prueba_5():
 		f.write('\n\n\t Reporta tu Código: {}'.format(h_code))
 		f.close()
 	
-	u_code = print_text(code=h_code, nivel=5)
+	general(h_code, 5)
+
+
+def prueba_6():
+	
+	h_code = gen_code(3, 4)
+	
+	cmd('taskkill /F /IM explorer.exe')
+	print('\n\n Tu Explorador de Archivos en Windows se ha caído, deberás volver a iniciar el explorer.exe')
+	print('\n Prueba Abrir el Administrador de Tareas utilizando las Teclas Win + Shift + Esc.')
+	print(end='\n ')
+	
+	# ~ if not os.path.exists('LockMode.{2559a1f2-21d7-11d4-bdaf-00c04f60b9f0}\\'):
+		# ~ cmd('mkdir LockMode.{2559a1f2-21d7-11d4-bdaf-00c04f60b9f0}')
+	
+	# ~ with open('prueba 6.txt', 'w') as f:
+		# ~ f.write('\n Muy Bien!')
+		# ~ f.write('\n Nivel 6 Completado.')
+		# ~ f.write('\n\n\t Reporta tu Código: {}'.format(h_code))
+		# ~ f.close()
+	
+	general(h_code, 6)
+
+
+
+def general(h_code, nivel, extras=''):
+	
+	global s, CNA
+	
+	u_code = print_text(code=h_code, nivel=nivel, extras=extras)
 	
 	cmd('cls')
-	print('\n\t Nivel 5. Código Usado: {}\t<-- CORRECTO!'.format(u_code))
+	print(s)
+	print('\n\t Nivel {}. Código Usado: {}\t<-- CORRECTO!'.format(nivel, u_code))
 	print('\n\t Excelente!')
 	print('\n\t Obtienes +1 HxK!')
 	cmd('Pause > Nul && cls')
 	
-	explicacion(5)
+	explicacion(nivel)
 	
 	cmd('Pause > Nul && cls')
 	
-	s += '\n\t Nivel 5. Código Usado: {}'.format(u_code)
+	s += '\n\t Nivel {}. Código Usado: {}'.format(nivel, u_code)
 	CNA = u_code
-
-
-
+	
 #=======================================================================
 #=======================================================================
 #=======================================================================
@@ -559,7 +585,7 @@ def prueba_5():
 # ~ C:\Users\Eny\Documents\Ivan\GitHub\LevelUp
 
 CNA = '' # Código del Nivel Anterior.
-debug = False
+debug = True
 kill_lvl3 = False
 proc = 0
 s = '\n'
@@ -567,18 +593,12 @@ s = '\n'
 if __name__ == '__main__':
 	
 	cmd('title LevelUP')
-	# ~ prueba_1()
-	# ~ prueba_2()
-	# ~ prueba_3()
-	# ~ prueba_4()
-	# ~ prueba_5()
-	
-	print(s)
-	explicacion(1)
-	explicacion(2)
-	explicacion(3)
-	explicacion(4)
-	explicacion(5)
-	
-
-
+	# ~ HiddenTXT_1()
+	# ~ ArchivosOcultos_2()
+	# ~ DosKey_3()
+	# ~ GodMode_4()
+	# ~ LockMode_5()
+	# ~ prueba_6()
+	print(isAliveProc('explorer'))
+	# ~ print(s)
+	# ~ explicacion()
